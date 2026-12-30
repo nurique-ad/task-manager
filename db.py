@@ -1,7 +1,15 @@
 import sqlite3
 from datetime import datetime
+import os
+import sys
 
-DB_NAME = "tasks.db"
+
+def get_db_path():
+    if getattr(sys, 'frozen', False):
+        base_dir = os.path.dirname(sys.executable)
+    else:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(base_dir, "tasks.db")
 
 
 def init_db():
@@ -51,3 +59,6 @@ def toggle_done(task_id):
     cur.execute("UPDATE tasks SET done = 1 - done WHERE id = ?", (task_id,))
     conn.commit()
     conn.close()
+
+
+DB_NAME = get_db_path()
