@@ -1,7 +1,4 @@
-from asyncio import start_server
-
 from PySide6.QtWidgets import QMainWindow, QApplication, QTableWidgetItem
-
 from db import init_db, get_tasks, add_task, delete_task, toggle_done
 from ui_form import Ui_MainWindow
 
