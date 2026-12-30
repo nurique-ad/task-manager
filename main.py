@@ -1,5 +1,6 @@
 from PySide6.QtWidgets import QMainWindow, QApplication, QTableWidgetItem, QHeaderView
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
 from db import init_db, get_tasks, add_task, delete_task, toggle_done
 from ui_form import Ui_MainWindow
 
@@ -9,7 +10,56 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
-        self.ui.tableTasks.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.setWindowIcon(QIcon("icon.png"))
+        header = self.ui.tableTasks.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.Stretch)
+        header.setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        self.ui.tableTasks.verticalHeader().setVisible(False)
+        self.setStyleSheet("""
+            QMainWindow {
+                background-color: #2b2b2b;
+            }
+            QLineEdit {
+                background-color: #3c3f41;
+                color: #e0e0e0;
+                border: 1px solid #555;
+                border-radius: 4px;
+                padding: 6px;
+                font-size: 14px;
+            }
+            QPushButton {
+                background-color: #4a90d9;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                padding: 6px 14px;
+                font-size: 14px;
+            }
+            QPushButton:hover {
+                background-color: #5aa0e9;
+            }
+            QPushButton:pressed {
+                background-color: #3a80c9;
+            }
+            QTableWidget {
+                background-color: #3c3f41;
+                color: #e0e0e0;
+                gridline-color: #555;
+                font-size: 13px;
+                font-family: "Segoe UI Symbol", "DejaVu Sans", "Arial Unicode MS";
+            }
+            QHeaderView::section {
+                background-color: #4a4a4a;
+                color: #e0e0e0;
+                padding: 4px;
+                border: 1px solid #555;
+            }
+            QTableCornerButton::section {
+                background-color: #4a4a4a;
+                border: 1px solid #555;
+            }
+        """)
         self.load_tasks()
         self.ui.btnAdd.clicked.connect(self.on_add)
         self.ui.btnDelete.clicked.connect(self.on_delete)
@@ -25,7 +75,7 @@ class MainWindow(QMainWindow):
             item_text.setData(Qt.UserRole, task_id)
             self.ui.tableTasks.setItem(row, 0, item_text)
             self.ui.tableTasks.setItem(row, 1, QTableWidgetItem(created_at))
-            status = "+" if done else "-"
+            status = "✓" if done else "☐"
             self.ui.tableTasks.setItem(row, 2, QTableWidgetItem(status))
 
     def on_add(self):
