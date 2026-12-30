@@ -74,9 +74,13 @@ class MainWindow(QMainWindow):
             item_text = QTableWidgetItem(text)
             item_text.setData(Qt.UserRole, task_id)
             self.ui.tableTasks.setItem(row, 0, item_text)
+
             self.ui.tableTasks.setItem(row, 1, QTableWidgetItem(created_at))
+
             status = "✓" if done else "☐"
-            self.ui.tableTasks.setItem(row, 2, QTableWidgetItem(status))
+            status_item = QTableWidgetItem(status)
+            status_item.setTextAlignment(Qt.AlignCenter)
+            self.ui.tableTasks.setItem(row, 2, status_item)
 
     def on_add(self):
         text = self.ui.lineEdit.text().strip()

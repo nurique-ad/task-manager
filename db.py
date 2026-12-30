@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 
 DB_NAME = "tasks.db"
 
@@ -30,7 +31,8 @@ def get_tasks():
 def add_task(text):
     conn = sqlite3.connect(DB_NAME)
     cur = conn.cursor()
-    cur.execute("INSERT INTO tasks (text) VALUES (?)", (text,))
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    cur.execute("INSERT INTO tasks (text, created_at) VALUES (?, ?)", (text, now))
     conn.commit()
     conn.close()
 
