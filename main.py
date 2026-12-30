@@ -1,4 +1,5 @@
-from PySide6.QtWidgets import QMainWindow, QApplication, QTableWidgetItem
+from PySide6.QtWidgets import QMainWindow, QApplication, QTableWidgetItem, QHeaderView
+from PySide6.QtCore import Qt
 from db import init_db, get_tasks, add_task, delete_task, toggle_done
 from ui_form import Ui_MainWindow
 
@@ -8,6 +9,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
+        self.ui.tableTasks.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.load_tasks()
         self.ui.btnAdd.clicked.connect(self.on_add)
         self.ui.btnDelete.clicked.connect(self.on_delete)
@@ -18,11 +20,13 @@ class MainWindow(QMainWindow):
         tasks = get_tasks()
         for row, (task_id, text, done, created_at) in enumerate(tasks):
             self.ui.tableTasks.insertRow(row)
-            self.ui.tableTasks.setItem(row, 0, QTableWidgetItem(str(task_id)))
-            self.ui.tableTasks.setItem(row, 1, QTableWidgetItem(created_at[: 10]))
-            self.ui.tableTasks.setItem(row, 2, QTableWidgetItem(text))
+
+            item_text = QTableWidgetItem(text)
+            item_text.setData(Qt.UserRole, task_id)
+            self.ui.tableTasks.setItem(row, 0, item_text)
+            self.ui.tableTasks.setItem(row, 1, QTableWidgetItem(created_at))
             status = "+" if done else "-"
-            self.ui.tableTasks.setItem(row, 3, QTableWidgetItem(status))
+            self.ui.tableTasks.setItem(row, 2, QTableWidgetItem(status))
 
     def on_add(self):
         text = self.ui.lineEdit.text().strip()
@@ -36,7 +40,10 @@ class MainWindow(QMainWindow):
         row = self.ui.tableTasks.currentRow()
         if row < 0:
             return
-        task_id = int(self.ui.tableTasks.item(row, 0).text())
+        item = self.ui.tableTasks.item(row, 0)
+        if item is None:
+            return
+        task_id = item.data(Qt.UserRole)
         delete_task(task_id)
         self.load_tasks()
 
@@ -44,7 +51,10 @@ class MainWindow(QMainWindow):
         row = self.ui.tableTasks.currentRow()
         if row < 0:
             return
-        task_id = int(self.ui.tableTasks.item(row, 0).text())
+        item = self.ui.tableTasks.item(row, 0)
+        if item is None:
+            return
+        task_id = item.data(Qt.UserRole)
         toggle_done(task_id)
         self.load_tasks()
 
